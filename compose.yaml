@@ -1,0 +1,16 @@
+services:
+  api:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      CACHE_URL: redis://cache:6379/0
+    depends_on:
+      cache:
+        condition: service_healthy
+  cache:
+    image: valkey/valkey:8-alpine
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
